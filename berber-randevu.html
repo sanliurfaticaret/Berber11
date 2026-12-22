@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berber Randevu — Yönetim Paneli</title>
+<style>
+  :root{
+    --bg:#0d0d12; --bg2:#13131a; --card:#16161d; --card2:#1c1c25;
+    --line:#2a2a35; --txt:#ece8df; --muted:#9a968d;
+    --gold:#e6b34a; --gold-d:#c99a35;
+    --wa:#25d366; --danger:#e5534b; --ok:#4caf7d; --warn:#e6a23c;
+    --red:#c0392b; --blue:#3b6ea5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1e1b12 0%, transparent 60%),
+      var(--bg);
+    color:var(--txt); min-height:100vh; padding-bottom:60px;
+  }
+  /* ===== HEADER ===== */
+  header{
+    background:linear-gradient(180deg,#101018,#0b0b10);
+    border-bottom:2px solid var(--gold);
+    padding:18px 16px 14px; text-align:center; position:relative; overflow:hidden;
+  }
+  .brand{display:flex; align-items:center; justify-content:center; gap:14px}
+  .pole{width:26px; height:64px; border-radius:13px; overflow:hidden;
+    border:2px solid #333; box-shadow:0 0 14px rgba(230,179,74,.25); flex:none}
+  .pole svg{display:block; animation:poleSpin 3s linear infinite}
+  @keyframes poleSpin{to{transform:translateY(-40px)}}
+  @media (prefers-reduced-motion: reduce){ .pole svg{animation:none} }
+  h1{font-family:Georgia,'Times New Roman',serif; font-size:26px; letter-spacing:4px;
+    color:var(--gold); font-weight:700; text-transform:uppercase}
+  .sub{font-size:12px; color:var(--muted); letter-spacing:2px; margin-top:3px}
+  #todayBar{margin-top:10px; font-size:13px; color:#cfc9bd}
+  #todayBar b{color:var(--gold)}
+
+  /* ===== TABS ===== */
+  nav{display:flex; gap:8px; justify-content:center; padding:14px 12px 4px; position:sticky; top:0;
+    background:linear-gradient(180deg,var(--bg) 75%,transparent); z-index:40}
+  .tab{background:var(--card); border:1px solid var(--line); color:var(--muted);
+    padding:9px 20px; border-radius:999px; cursor:pointer; font-size:14px; font-weight:600;
+    transition:.15s; letter-spacing:.4px}
+  .tab:hover{color:var(--txt); border-color:#3d3d4a}
+  .tab.active{background:var(--gold); color:#17130a; border-color:var(--gold)}
+
+  main{max-width:860px; margin:0 auto; padding:12px 14px}
+  section{display:none} section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  /* ===== CARDS & FORMS ===== */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:14px}
+  .card h2{font-size:13px; text-transform:uppercase; letter-spacing:2px; color:var(--gold);
+    margin-bottom:12px; display:flex; align-items:center; gap:8px}
+  .row{display:flex; gap:8px; flex-wrap:wrap}
+  input,select,textarea{
+    background:var(--bg2); border:1px solid var(--line); color:var(--txt);
+    border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit; outline:none;
+    transition:.15s; min-width:0;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(230,179,74,.12)}
+  input::placeholder,textarea::placeholder{color:#6b675f}
+  .grow{flex:1 1 140px}
+  textarea{width:100%; resize:vertical; min-height:90px; line-height:1.5}
+
+  .btn{border:none; border-radius:9px; padding:10px 16px; font-size:14px; font-weight:700;
+    cursor:pointer; transition:.15s; font-family:inherit; letter-spacing:.3px}
+  .btn:active{transform:scale(.97)}
+  .btn-gold{background:var(--gold); color:#17130a}
+  .btn-gold:hover{background:var(--gold-d)}
+  .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--muted)}
+  .btn-ghost:hover{color:var(--txt); border-color:#444452}
+  .btn-wa{background:var(--wa); color:#062b16}
+  .btn-wa:hover{filter:brightness(1.08)}
+  .btn-danger{background:rgba(229,83,75,.14); color:var(--danger); border:1px solid rgba(229,83,75,.35)}
+  .btn-danger:hover{background:rgba(229,83,75,.28)}
+  .btn-sm{padding:6px 10px; font-size:12.5px; border-radius:7px}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+
+  /* ===== FILTERS ===== */
+  .filters{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap}
+  .chip{background:var(--card); border:1px solid var(--line); color:var(--muted);
+    padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer; transition:.15s}
+  .chip:hover{color:var(--txt)}
+  .chip.active{background:rgba(230,179,74,.15); border-color:var(--gold); color:var(--gold)}
+
+  /* ===== APPOINTMENT CARDS ===== */
+  .appt{background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:13px 14px; margin-bottom:10px; display:flex; gap:14px; align-items:center;
+    border-left:4px solid var(--warn); transition:.15s}
+  .appt:hover{border-color:#3b3b48; background:var(--card2)}
+  .appt.st-confirmed{border-left-color:var(--ok)}
+  .appt.st-no_show{border-left-color:var(--danger); opacity:.72}
+  .appt .time{font-size:21px; font-weight:800; color:var(--gold); min-width:64px;
+    text-align:center; font-variant-numeric:tabular-nums; line-height:1.1}
+  .appt .time small{display:block; font-size:10px; color:var(--muted); font-weight:600;
+    letter-spacing:1px; text-transform:uppercase; margin-top:3px}
+  .appt .info{flex:1; min-width:0}
+  .appt .info .name{font-weight:700; font-size:15.5px}
+  .appt .info .meta{font-size:12.5px; color:var(--muted); margin-top:3px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .appt .info .note{font-size:12.5px; color:#b8b2a6; margin-top:4px; font-style:italic}
+  .appt .acts{display:flex; gap:6px; flex:none; flex-wrap:wrap; justify-content:flex-end; max-width:170px}
+  .badge{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px;
+    border-radius:999px; letter-spacing:.5px; text-transform:uppercase}
+  .b-warn{background:rgba(230,162,60,.15); color:var(--warn)}
+  .b-ok{background:rgba(76,175,125,.15); color:var(--ok)}
+  .b-danger{background:rgba(229,83,75,.15); color:var(--danger)}
+
+  /* ===== CUSTOMERS ===== */
+  .selbar{background:rgba(230,179,74,.1); border:1px solid rgba(230,179,74,.4);
+    border-radius:12px; padding:10px 14px; margin-bottom:12px; display:none;
+    align-items:center; gap:10px; flex-wrap:wrap}
+  .selbar.show{display:flex}
+  .selbar .cnt{font-weight:800; color:var(--gold); font-size:14px; flex:1}
+  .cust{background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:11px 13px; margin-bottom:8px; display:flex; gap:11px; align-items:center; transition:.15s}
+  .cust:hover{border-color:#3b3b48}
+  .cust.checked{border-color:var(--gold); background:rgba(230,179,74,.06)}
+  .cust input[type=checkbox]{width:19px; height:19px; accent-color:var(--gold); cursor:pointer; flex:none}
+  .avatar{width:38px; height:38px; border-radius:50%; flex:none; display:flex;
+    align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#0d0d12}
+  .cust .cinfo{flex:1; min-width:0}
+  .cust .cinfo .nm{font-weight:700; font-size:15px}
+  .cust .cinfo .ph{font-size:12.5px; color:var(--muted); margin-top:2px; font-variant-numeric:tabular-nums}
+  .cust .cacts{display:flex; gap:5px; flex:none}
+  .iconbtn{width:34px; height:34px; border-radius:8px; border:1px solid var(--line);
+    background:transparent; cursor:pointer; font-size:15px; display:flex; align-items:center;
+    justify-content:center; transition:.15s; color:var(--muted)}
+  .iconbtn:hover{border-color:#444452; color:var(--txt)}
+  .iconbtn.wa:hover{border-color:var(--wa); color:var(--wa)}
+  .iconbtn.del:hover{border-color:var(--danger); color:var(--danger)}
+
+  .empty{text-align:center; padding:44px 20px; color:var(--muted)}
+  .empty .em{font-size:44px; margin-bottom:12px; filter:grayscale(.3)}
+  .empty p{font-size:14.5px; line-height:1.6}
+  .empty b{color:var(--gold)}
+
+  /* ===== SETTINGS ===== */
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.65; background:var(--bg2);
+    border:1px dashed var(--line); border-radius:9px; padding:10px 12px; margin-top:10px}
+  .hint code{background:#00000055; padding:1px 6px; border-radius:4px; color:var(--gold); font-size:12px}
+  .vars{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .var{background:rgba(230,179,74,.12); color:var(--gold); border:1px solid rgba(230,179,74,.3);
+    font-size:12px; padding:3px 9px; border-radius:6px; cursor:pointer}
+  .var:hover{background:rgba(230,179,74,.25)}
+  .danger-zone{border-color:rgba(229,83,75,.35)}
+  .danger-zone h2{color:var(--danger)}
+
+  /* ===== MODAL ===== */
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:100;
+    display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(3px)}
+  .overlay.show{display:flex}
+  .modal{background:var(--card); border:1px solid var(--gold); border-radius:16px;
+    width:100%; max-width:480px; padding:20px; max-height:92vh; overflow:auto;
+    animation:fade .2s ease}
+  .modal h3{color:var(--gold); font-size:16px; margin-bottom:4px; letter-spacing:.5px}
+  .modal .step{font-size:12.5px; color:var(--muted); margin-bottom:14px}
+  .modal .target{display:flex; align-items:center; gap:11px; background:var(--bg2);
+    border:1px solid var(--line); border-radius:11px; padding:11px 13px; margin-bottom:12px}
+  .modal .target .nm{font-weight:700}
+  .modal .target .ph{font-size:12.5px; color:var(--muted)}
+  .modal .mact{display:flex; gap:8px; margin-top:14px}
+  .modal .mact .btn{flex:1}
+  .modal label{font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--muted); display:block; margin-bottom:6px}
+
+  /* ===== TOAST ===== */
+  #toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--gold); color:#17130a; font-weight:700; font-size:14px;
+    padding:11px 22px; border-radius:999px; opacity:0; transition:.3s; z-index:200;
+    box-shadow:0 8px 30px rgba(0,0,0,.5); pointer-events:none; max-width:90vw; text-align:center}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  footer{text-align:center; font-size:11.5px; color:#5c584f; margin-top:30px; letter-spacing:1px}
+  @media (max-width:560px){
+    h1{font-size:20px; letter-spacing:2.5px}
+    .appt{flex-wrap:wrap; gap:9px}
+    .appt .time{min-width:56px; font-size:18px}
+    .appt .acts{max-width:100%; width:100%; justify-content:flex-start}
+    nav{gap:6px} .tab{padding:8px 14px; font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="pole" aria-hidden="true">
+      <svg width="22" height="80" viewBox="0 0 22 80">
+        <rect width="22" height="80" fill="#111"/>
+        <g>
+          <rect x="0" y="0" width="22" height="10" fill="#c0392b" transform="skewY(-20)"/>
+          <rect x="0" y="20" width="22" height="10" fill="#f5f0e6" transform="skewY(-20)"/>
+          <rect x="0" y="40" width="22" height="10" fill="#3b6ea5" transform="skewY(-20)"/>
+          <rect x="0" y="60" width="22" height="10" fill="#f5f0e6" transform="skewY(-20)"/>
+          <rect x="0" y="80" width="22" height="10" fill="#c0392b" transform="skewY(-20)"/>
+          <rect x="0" y="100" width="22" height="10" fill="#f5f0e6" transform="skewY(-20)"/>
+          <rect x="0" y="120" width="22" height="10" fill="#3b6ea5" transform="skewY(-20)"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <h1>Berber Randevu</h1>
+      <div class="sub">KUAFÖR &amp; BERBER YÖNETİM PANELİ</div>
+    </div>
+  </div>
+  <div id="todayBar">Yükleniyor…</div>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="appts">📅 Randevular</button>
+  <button class="tab" data-tab="custs">👥 Müşteriler</button>
+  <button class="tab" data-tab="settings">⚙️ Ayarlar</button>
+</nav>
+
+<main>
+
+  <!-- ============ RANDEVULAR ============ -->
+  <section id="tab-appts" class="active">
+    <div class="card">
+      <h2>➕ Yeni Randevu</h2>
+      <form id="apptForm" class="row">
+        <select id="apptCustomer" class="grow" required>
+          <option value="">— Müşteri seç —</option>
+        </select>
+        <input type="date" id="apptDate" class="grow" required>
+        <input type="time" id="apptTime" class="grow" value="10:00" required>
+        <select id="apptService" class="grow">
+          <option>Saç Kesimi</option>
+          <option>Sakal Tıraşı</option>
+          <option>Saç + Sakal</option>
+          <option>Yıkama</option>
+          <option>Saç Boyası</option>
+          <option>Cilt Bakımı</option>
+          <option>Diğer</option>
+        </select>
+        <input id="apptNote" class="grow" placeholder="Not (opsiyonel)">
+        <button type="submit" class="btn btn-gold">Randevu Ekle</button>
+      </form>
+    </div>
+
+    <div class="filters" id="apptFilters">
+      <button class="chip active" data-f="today">Bugün</button>
+      <button class="chip" data-f="tomorrow">Yarın</button>
+      <button class="chip" data-f="week">Bu Hafta</button>
+      <button class="chip" data-f="all">Tümü</button>
+      <button class="chip" data-f="none">Geçmiş / İptal</button>
+    </div>
+
+    <div id="apptList"></div>
+  </section>
+
+  <!-- ============ MÜŞTERİLER ============ -->
+  <section id="tab-custs">
+    <div class="card">
+      <h2>👤 Yeni Müşteri Ekle</h2>
+      <form id="custForm" class="row">
+        <input id="custName" class="grow" placeholder="Ad Soyad" required>
+        <input id="custPhone" class="grow" placeholder="05xx xxx xx xx" required>
+        <input id="custNote" class="grow" placeholder="Not (opsiyonel)">
+        <button type="submit" class="btn btn-gold">Ekle</button>
+      </form>
+    </div>
+
+    <div class="selbar" id="selBar">
+      <span class="cnt" id="selCount">0 kişi seçildi</span>
+      <button class="btn btn-wa btn-sm" id="bulkRemind">📢 Toplu Hatırlat Gönder</button>
+      <button class="btn btn-ghost btn-sm" id="selClear">Seçimi Temizle</button>
+      <button class="btn btn-danger btn-sm" id="selDelete">Seçilenleri Sil</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <input id="custSearch" class="grow" placeholder="🔍 İsim veya telefon ara…">
+    </div>
+
+    <div id="custList"></div>
+  </section>
+
+  <!-- ============ AYARLAR ============ -->
+  <section id="tab-settings">
+    <div class="card">
+      <h2>🏪 İşletme Bilgileri</h2>
+      <div class="row">
+        <input id="setBusiness" class="grow" placeholder="İşletme adınız (örn: Usta Berber)">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="setCountry" class="grow" placeholder="Ülke kodu (örn: 90)" style="max-width:160px">
+        <span style="align-self:center; font-size:12.5px; color:var(--muted)">
+          Telefon başına eklenir — Türkiye için <b>90</b>
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💬 WhatsApp Mesaj Şablonu</h2>
+      <textarea id="setTemplate" placeholder="Mesaj şablonu…"></textarea>
+      <div class="vars" id="varList">
+        <button class="var" data-v="{isim}">{isim}</button>
+        <button class="var" data-v="{isletme}">{isletme}</button>
+        <button class="var" data-v="{gun}">{gun}</button>
+        <button class="var" data-v="{tarih}">{tarih}</button>
+        <button class="var" data-v="{saat}">{saat}</button>
+        <button class="var" data-v="{hizmet}">{hizmet}</button>
+      </div>
+      <div class="hint">
+        <b style="color:var(--txt)">Nasıl çalışır?</b><br>
+        Bir randevuya <b style="color:var(--wa)">WhatsApp</b> dediğinizde mesajınız hazır şekilde
+        WhatsApp'ta açılır; tek dokunuşla gönderilir.
+        <code>{gun}</code> bugün/yarın gibi otomatik metne dönüşür,
+        <code>{tarih}</code> 22 Ara Salı, <code>{saat}</code> 14:30 yazar.
+        Müşterinin randevusu yoksa {gun}/{tarih}/{saat}/{hizmet} boş kalır —
+        şablonu buna göre yazabilirsiniz (örn. "Bu hafta uğrayabilir misiniz?").
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🗄️ Veri Yönetimi</h2>
+      <div class="row">
+        <button class="btn btn-ghost" id="btnExport">⬇️ Dışa Aktar (JSON)</button>
+        <label class="btn btn-ghost" style="display:inline-block; cursor:pointer">
+          ⬆️ İçe Aktar <input type="file" id="fileImport" accept=".json" hidden>
+        </label>
+        <button class="btn btn-ghost" id="btnSample">✨ Örnek Veri Yükle</button>
+      </div>
+      <div class="hint">Verileriniz tarayıcınızda saklanır (localStorage). Yedek almak için düzenli olarak dışa aktarın.</div>
+    </div>
+
+    <div class="card danger-zone">
+      <h2>⚠️ Tehlikeli Bölge</h2>
+      <div class="row">
+        <button class="btn btn-danger" id="btnWipe">Tüm Verileri Sil</button>
+      </div>
+    </div>
+
+    <div class="hint" style="border-style:solid">
+      <b style="color:var(--txt)">Otomatik gönderim hakkında:</b> WhatsApp, mesajların tarayıcı
+      tarafından izinsiz gönderilmesine izin vermez. Bu uygulama size <b>hazır mesajlı tek tık</b>
+      sunar: WhatsApp açılır, metin hazır bekler, siz gönder'e basarsınız. Gerçekten
+      <b>kişisiz / tam otomatik</b> gönderim isterseniz, WhatsApp Business API (Cloud API)
+      kurulumu gerekir — sonraki adım olarak eklenebilir.
+    </div>
+  </section>
+
+  <footer>BERBER RANDEVU • VERİLERİNİZ SADECE BU TARAYICIDA SAKLANIR</footer>
+</main>
+
+<!-- ============ TOPLU HATIRLATMA MODALI ============ -->
+<div class="overlay" id="bulkOverlay">
+  <div class="modal">
+    <h3>📢 Toplu Hatırlatma</h3>
+    <div class="step" id="bulkStep"></div>
+    <div class="target" id="bulkTarget"></div>
+    <label>Mesaj (düzenleyebilirsiniz)</label>
+    <textarea id="bulkMsg" style="min-height:130px"></textarea>
+    <div class="mact">
+      <button class="btn btn-wa" id="bulkOpen">WhatsApp'ta Aç</button>
+      <button class="btn btn-gold" id="bulkNext">✓ Gönderildi, Sonraki</button>
+    </div>
+    <div class="mact" style="margin-top:8px">
+      <button class="btn btn-ghost" id="bulkSkip">Atla</button>
+      <button class="btn btn-ghost" id="bulkClose">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= STATE ================= */
+const KEY = 'berberRandevuV1';
+const AVC = ['#e6b34a','#4caf7d','#5b9bd5','#e07a5f','#b388ff','#26c6da','#ff8a65','#9ccc65'];
+
+let state = load() || {
+  customers: [],
+  appointments: [],
+  settings: {
+    business: 'Usta Berber',
+    country: '90',
+    template:
+`Merhaba {isim},
+
+{isletme} olarak {gun} saat {saat} randevunuz olduğunu hatırlatmak isteriz. Gelecek misiniz?
+
+İyi günler dileriz. ✂️`
+  }
+};
+
+let selected = new Set();
+let apptFilter = 'today';
+let bulk = { list: [], i: 0 };
+
+function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ================= DATE HELPERS ================= */
+const MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const DAYS = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function today(){ return ymd(new Date()); }
+function addDays(n){ const d = new Date(); d.setDate(d.getDate()+n); return ymd(d); }
+function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function fmtDate(s){
+  const d = parseYmd(s);
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + DAYS[d.getDay()];
+}
+function relDay(s){
+  if(s === today()) return 'Bugün';
+  if(s === addDays(1)) return 'Yarın';
+  if(s === addDays(-1)) return 'Dün';
+  return fmtDate(s);
+}
+function dayWord(s){ // şablon için: bugün / yarın / tarih
+  if(s === today()) return 'bugün';
+  if(s === addDays(1)) return 'yarın';
+  return fmtDate(s);
+}
+function weekRange(){
+  const now = new Date();
+  const end = new Date(); end.setDate(end.getDate()+7);
+  return [ymd(now), ymd(end)];
+}
+
+/* ================= MESSAGES ================= */
+function normalizePhone(p){
+  let d = (p||'').replace(/\D/g,'');
+  if(d.startsWith('00')) d = d.slice(2);
+  if(d.startsWith('0')) d = d.slice(1);
+  return d; // ülke kodu olmadan
+}
+function fullPhone(c){
+  let n = normalizePhone(c.phone);
+  const cc = (state.settings.country||'90').replace(/\D/g,'');
+  if(n.startsWith(cc)) return n;
+  return cc + n;
+}
+function fillTemplate(tpl, cust, appt){
+  return (tpl||'')
+    .replaceAll('{isim}', cust ? cust.name : '')
+    .replaceAll('{isletme}', state.settings.business || 'Berberimiz')
+    .replaceAll('{gun}', appt ? dayWord(appt.date) : '')
+    .replaceAll('{tarih}', appt ? fmtDate(appt.date) : '')
+    .replaceAll('{saat}', appt ? appt.time : '')
+    .replaceAll('{hizmet}', appt ? appt.service : '');
+}
+function waLink(phone, msg){
+  return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+}
+function openWa(cust, msg){
+  const url = waLink(fullPhone(cust), msg);
+  window.open(url, '_blank', 'noopener');
+}
+
+/* ================= RENDER: HEADER ================= */
+function renderHeader(){
+  const t = new Date();
+  const tStr = t.getDate() + ' ' + MONTHS[t.getMonth()] + ' ' + t.getFullYear() + ', ' + DAYS[t.getDay()];
+  const todays = state.appointments.filter(a => a.date === today()).length;
+  const pend = state.appointments.filter(a => a.date >= today() && a.status === 'pending').length;
+  document.getElementById('todayBar').innerHTML =
+    '📅 <b>' + tStr + '</b> &nbsp;•&nbsp; Bugün <b>' + todays + '</b> randevu &nbsp;•&nbsp; ' +
+    'Bekleyen onay <b>' + pend + '</b> &nbsp;•&nbsp; 👥 <b>' + state.customers.length + '</b> müşteri';
+}
+
+/* ================= RENDER: APPOINTMENTS ================= */
+function renderApptSelect(){
+  const sel = document.getElementById('apptCustomer');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Müşteri seç —</option>' +
+    state.customers.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr'))
+      .map(c => '<option value="'+c.id+'">'+esc(c.name)+' — '+esc(c.phone)+'</option>').join('');
+  sel.value = cur;
+}
+
+function renderAppts(){
+  const box = document.getElementById('apptList');
+  let list = state.appointments.slice();
+
+  if(apptFilter === 'today')        list = list.filter(a => a.date === today());
+  else if(apptFilter === 'tomorrow')list = list.filter(a => a.date === addDays(1));
+  else if(apptFilter === 'week'){
+    const [s,e] = weekRange();
+    list = list.filter(a => a.date >= s && a.date <= e);
+  }
+  else if(apptFilter === 'none')    list = list.filter(a => a.date < today());
+
+  // yaklaşan önce, saatine göre
+  list.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+  if(!list.length){
+    box.innerHTML = emptyBox('💈', 'Bu filtrede randevu yok.',
+      apptFilter === 'today' ? 'Bugün için yeni randevu eklemek için yukarıdaki formu kullanın.' :
+      'Yeni randevu eklemek için yukarıdaki formu kullanın.');
+    return;
+  }
+
+  box.innerHTML = list.map(a => {
+    const c = state.customers.find(x => x.id === a.customerId);
+    const name = c ? c.name : '(silinmiş müşteri)';
+    const stBadge = a.status === 'confirmed' ? '<span class="badge b-ok">Geldi ✓</span>' :
+                    a.status === 'no_show'    ? '<span class="badge b-danger">Gelmedi ✗</span>' :
+                    '<span class="badge b-warn">Onay Bekliyor</span>';
+    const dateTag = a.date >= today() ? '<b style="color:#cfc9bd">'+relDay(a.date)+'</b>' : '<span style="color:#77726a">'+relDay(a.date)+'</span>';
+    return `
+    <div class="appt st-${a.status}">
+      <div class="time">${esc(a.time)}<small>${a.date===today()?'bugün':DAYS[parseYmd(a.date).getDay()]}</small></div>
+      <div class="info">
+        <div class="name">${esc(name)} &nbsp;${stBadge}</div>
+        <div class="meta">${dateTag} • ${esc(a.service)}${c?' • 📱 '+esc(c.phone):''}</div>
+        ${a.note ? '<div class="note">📝 '+esc(a.note)+'</div>' : ''}
+      </div>
+      <div class="acts">
+        <button class="btn btn-wa btn-sm" data-act="wa" data-id="${a.id}">WhatsApp</button>
+        ${a.status !== 'confirmed' ? '<button class="btn btn-ghost btn-sm" data-act="ok" data-id="'+a.id+'">✓ Geldi</button>' : ''}
+        ${a.status !== 'no_show' ? '<button class="btn btn-ghost btn-sm" data-act="no" data-id="'+a.id+'">✗ Gelmedi</button>' : ''}
+        <button class="iconbtn del" data-act="del" data-id="${a.id}" title="Sil">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= RENDER: CUSTOMERS ================= */
+function renderCusts(){
+  const q = (document.getElementById('custSearch').value || '').toLowerCase().trim();
+  let list = state.customers.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  if(q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+
+  // seçim çubuğu
+  for(const id of [...selected]) if(!state.customers.find(c=>c.id===id)) selected.delete(id);
+  const bar = document.getElementById('selBar');
+  bar.classList.toggle('show', selected.size > 0);
+  document.getElementById('selCount').textContent = selected.size + ' kişi seçildi';
+
+  const box = document.getElementById('custList');
+  if(!state.customers.length){
+    box.innerHTML = emptyBox('👥', 'Henüz müşteri eklenmemiş.',
+      'İlk müşterinizi yukarıdaki formdan ekleyin. Sağdaki <b>✓</b> kutularıyla birden fazla kişi seçip toplu WhatsApp hatırlatması gönderebilirsiniz.');
+    return;
+  }
+  if(!list.length){
+    box.innerHTML = emptyBox('🔍', 'Arama sonucu bulunamadı.', 'Farklı bir isim veya numara deneyin.');
+    return;
+  }
+
+  box.innerHTML = list.map((c,i) => {
+    const apptCount = state.appointments.filter(a => a.customerId === c.id).length;
+    const next = state.appointments
+      .filter(a => a.customerId === c.id && a.date >= today() && a.status !== 'no_show')
+      .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+    const checked = selected.has(c.id) ? 'checked' : '';
+    const cls = selected.has(c.id) ? 'checked' : '';
+    const col = AVC[i % AVC.length];
+    const initials = c.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    return `
+    <div class="cust ${cls}" data-row="${c.id}">
+      <input type="checkbox" data-check="${c.id}" ${checked}>
+      <div class="avatar" style="background:${col}">${esc(initials)}</div>
+      <div class="cinfo">
+        <div class="nm">${esc(c.name)}</div>
+        <div class="ph">📱 ${esc(c.phone)} &nbsp;•&nbsp; ${apptCount} randevu${next ? ' &nbsp;•&nbsp; ➜ '+relDay(next.date)+' '+esc(next.time) : ''}</div>
+        ${c.note ? '<div class="ph" style="color:#8d887e">📝 '+esc(c.note)+'</div>' : ''}
+      </div>
+      <div class="cacts">
+        <button class="iconbtn wa" data-cact="wa" data-id="${c.id}" title="WhatsApp gönder">💬</button>
+        <button class="iconbtn del" data-cact="del" data-id="${c.id}" title="Sil">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= RENDER: SETTINGS ================= */
+function renderSettings(){
+  document.getElementById('setBusiness').value = state.settings.business || '';
+  document.getElementById('setCountry').value = state.settings.country || '90';
+  document.getElementById('setTemplate').value = state.settings.template || '';
+}
+
+/* ================= UTIL ================= */
+function esc(s){ return String(s??'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function emptyBox(emoji, title, sub){
+  return '<div class="card empty"><div class="em">'+emoji+'</div><p><b>'+title+'</b><br>'+sub+'</p></div>';
+}
+function renderAll(){ renderHeader(); renderApptSelect(); renderAppts(); renderCusts(); renderSettings(); save(); }
+
+/* ================= TABS ================= */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ================= APPOINTMENT FORM ================= */
+document.getElementById('apptForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const cid = document.getElementById('apptCustomer').value;
+  if(!cid){ toast('Önce bir müşteri seçin'); return; }
+  const cust = state.customers.find(c => c.id === cid);
+  if(!cust){ toast('Müşteri bulunamadı'); return; }
+
+  const date = document.getElementById('apptDate').value;
+  const time = document.getElementById('apptTime').value;
+  if(!date || !time){ toast('Tarih ve saat gerekli'); return; }
+
+  const clash = state.appointments.find(a => a.date === date && a.time === time && a.status !== 'no_show');
+  if(clash && !confirm('Bu saatte başka bir randevu var (' +
+      (state.customers.find(c=>c.id===clash.customerId)||{name:'?'}).name +
+      '). Yine de ekleyelim mi?')) return;
+
+  state.appointments.push({
+    id: uid(), customerId: cid, date, time,
+    service: document.getElementById('apptService').value,
+    note: document.getElementById('apptNote').value.trim(),
+    status: 'pending', createdAt: Date.now()
+  });
+
+  document.getElementById('apptNote').value = '';
+  // varsayılan filtre: eklenen gün hangisindeyse ona geç
+  apptFilter = date === today() ? 'today' : (date === addDays(1) ? 'tomorrow' : 'all');
+  document.querySelectorAll('#apptFilters .chip').forEach(c =>
+    c.classList.toggle('active', c.dataset.f === apptFilter));
+
+  renderAll();
+  toast('Randevu eklendi: ' + cust.name + ' • ' + relDay(date) + ' ' + time);
+});
+
+document.getElementById('apptDate').value = today();
+
+/* ================= APPOINTMENT FILTERS ================= */
+document.getElementById('apptFilters').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  apptFilter = c.dataset.f;
+  document.querySelectorAll('#apptFilters .chip').forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+  renderAppts();
+});
+
+/* ================= APPOINTMENT ACTIONS ================= */
+document.getElementById('apptList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if(!btn) return;
+  const a = state.appointments.find(x => x.id === btn.dataset.id); if(!a) return;
+  const cust = state.customers.find(c => c.id === a.customerId);
+
+  if(btn.dataset.act === 'wa'){
+    if(!cust){ toast('Müşteri silinmiş'); return; }
+    openWa(cust, fillTemplate(state.settings.template, cust, a));
+    toast('WhatsApp açıldı — gönder’e basın');
+  }
+  else if(btn.dataset.act === 'ok'){
+    a.status = 'confirmed';
+    renderAll(); toast((cust?cust.name:'Müşteri') + ' geldi olarak işaretlendi ✓');
+  }
+  else if(btn.dataset.act === 'no'){
+    a.status = 'no_show';
+    renderAll(); toast('Gelmedi olarak işaretlendi ✗');
+  }
+  else if(btn.dataset.act === 'del'){
+    if(!confirm('Bu randevu silinsin mi?')) return;
+    state.appointments = state.appointments.filter(x => x.id !== a.id);
+    renderAll(); toast('Randevu silindi');
+  }
+});
+
+/* ================= CUSTOMER FORM ================= */
+document.getElementById('custForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  if(!name || !phone){ toast('İsim ve telefon gerekli'); return; }
+  if(normalizePhone(phone).length < 10){ toast('Geçerli bir telefon girin'); return; }
+
+  const dup = state.customers.find(c => normalizePhone(c.phone) === normalizePhone(phone));
+  if(dup){ toast('Bu numara zaten kayıtlı: ' + dup.name); return; }
+
+  state.customers.push({
+    id: uid(), name, phone,
+    note: document.getElementById('custNote').value.trim(),
+    createdAt: Date.now()
+  });
+  e.target.reset();
+  renderAll();
+  toast(name + ' eklendi 👥');
+});
+
+document.getElementById('custSearch').addEventListener('input', renderCusts);
+
+/* ================= CUSTOMER LIST ACTIONS ================= */
+document.getElementById('custList').addEventListener('click', e => {
+  const chk = e.target.closest('[data-check]');
+  if(chk){
+    const id = chk.dataset.check;
+    chk.checked ? selected.add(id) : selected.delete(id);
+    chk.closest('.cust').classList.toggle('checked', chk.checked);
+    const bar = document.getElementById('selBar');
+    bar.classList.toggle('show', selected.size > 0);
+    document.getElementById('selCount').textContent = selected.size + ' kişi seçildi';
+    return;
+  }
+  const btn = e.target.closest('[data-cact]'); if(!btn) return;
+  const c = state.customers.find(x => x.id === btn.dataset.id); if(!c) return;
+
+  if(btn.dataset.cact === 'wa'){
+    const next = state.appointments
+      .filter(a => a.customerId === c.id && a.date >= today() && a.status !== 'no_show')
+      .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+    openWa(c, fillTemplate(state.settings.template, c, next || null));
+    toast('WhatsApp açıldı — gönder’e basın');
+  }
+  else if(btn.dataset.cact === 'del'){
+    const n = state.appointments.filter(a => a.customerId === c.id).length;
+    const msg = n
+      ? c.name + ' silinsin mi? Bu müşterinin ' + n + ' randevusu da silinecek.'
+      : c.name + ' silinsin mi?';
+    if(!confirm(msg)) return;
+    state.customers = state.customers.filter(x => x.id !== c.id);
+    state.appointments = state.appointments.filter(a => a.customerId !== c.id);
+    selected.delete(c.id);
+    renderAll(); toast(c.name + ' silindi');
+  }
+});
+
+/* ================= SELECTION BAR ================= */
+document.getElementById('selClear').addEventListener('click', () => {
+  selected.clear(); renderCusts();
+});
+document.getElementById('selDelete').addEventListener('click', () => {
+  if(!selected.size) return;
+  if(!confirm(selected.size + ' müşteri ve tüm randevuları silinecek. Emin misiniz?')) return;
+  state.customers = state.customers.filter(c => !selected.has(c.id));
+  state.appointments = state.appointments.filter(a => !selected.has(a.customerId));
+  const n = selected.size;
+  selected.clear(); renderAll();
+  toast(n + ' müşteri silindi');
+});
+document.getElementById('bulkRemind').addEventListener('click', () => {
+  if(!selected.size) return;
+  bulk.list = [...selected]; bulk.i = 0;
+  document.getElementById('bulkOverlay').classList.add('show');
+  renderBulk();
+});
+
+/* ================= BULK MODAL ================= */
+function bulkTarget(){
+  return state.customers.find(c => c.id === bulk.list[bulk.i]);
+}
+function renderBulk(){
+  if(bulk.i >= bulk.list.length){
+    document.getElementById('bulkStep').textContent = 'Tümü tamamlandı 🎉';
+    document.getElementById('bulkTarget').innerHTML = '<div style="color:var(--ok); font-weight:700">Hatırlatma turu bitti.</div>';
+    document.getElementById('bulkMsg').value = '';
+    ['bulkOpen','bulkNext','bulkSkip'].forEach(id => document.getElementById(id).disabled = true);
+    return;
+  }
+  ['bulkOpen','bulkNext','bulkSkip'].forEach(id => document.getElementById(id).disabled = false);
+  const c = bulkTarget();
+  document.getElementById('bulkStep').textContent =
+    'Kişi ' + (bulk.i + 1) + ' / ' + bulk.list.length;
+  const col = AVC[bulk.i % AVC.length];
+  const initials = c.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('bulkTarget').innerHTML =
+    '<div class="avatar" style="background:'+col+'">'+esc(initials)+'</div>' +
+    '<div><div class="nm">'+esc(c.name)+'</div><div class="ph">📱 '+esc(c.phone)+'</div></div>';
+
+  const next = state.appointments
+    .filter(a => a.customerId === c.id && a.date >= today() && a.status !== 'no_show')
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  document.getElementById('bulkMsg').value = fillTemplate(state.settings.template, c, next || null);
+}
+function bulkGo(delta){ bulk.i += delta; if(bulk.i < 0) bulk.i = 0; renderBulk(); }
+document.getElementById('bulkOpen').addEventListener('click', () => {
+  const c = bulkTarget(); if(!c) return;
+  openWa(c, document.getElementById('bulkMsg').value);
+  toast('WhatsApp açıldı — gönder’e basın');
+});
+document.getElementById('bulkNext').addEventListener('click', () => bulkGo(1));
+document.getElementById('bulkSkip').addEventListener('click', () => bulkGo(1));
+document.getElementById('bulkClose').addEventListener('click', () => {
+  document.getElementById('bulkOverlay').classList.remove('show');
+  selected.clear(); renderCusts();
+});
+document.getElementById('bulkOverlay').addEventListener('click', e => {
+  if(e.target.id === 'bulkOverlay'){
+    document.getElementById('bulkOverlay').classList.remove('show');
+    selected.clear(); renderCusts();
+  }
+});
+
+/* ================= SETTINGS ================= */
+function bindSet(id, key, transform){
+  document.getElementById(id).addEventListener('change', e => {
+    state.settings[key] = transform ? transform(e.target.value) : e.target.value;
+    save(); toast('Ayar kaydedildi ✓');
+  });
+}
+bindSet('setBusiness', 'business');
+bindSet('setCountry', 'country', v => v.replace(/\D/g,'') || '90');
+bindSet('setTemplate', 'template');
+
+document.getElementById('varList').addEventListener('click', e => {
+  const b = e.target.closest('.var'); if(!b) return;
+  const ta = document.getElementById('setTemplate');
+  const p = ta.selectionStart ?? ta.value.length;
+  ta.value = ta.value.slice(0,p) + b.dataset.v + ta.value.slice(ta.selectionEnd ?? p);
+  ta.focus(); ta.selectionStart = ta.selectionEnd = p + b.dataset.v.length;
+  state.settings.template = ta.value; save();
+});
+
+/* ================= DATA ================= */
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'berber-yedek-' + today() + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Yedek indirildi ⬇️');
+});
+document.getElementById('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const data = JSON.parse(r.result);
+      if(!data.customers || !data.appointments) throw new Error('format');
+      if(!confirm('Mevcut veriler yüklenen dosyayla DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
+      state = data;
+      if(!state.settings) state.settings = {business:'Berberimiz', country:'90', template:''};
+      selected.clear(); renderAll(); toast('Veriler yüklendi ✓');
+    }catch(err){ toast('Hatalı dosya formatı'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+document.getElementById('btnWipe').addEventListener('click', () => {
+  if(!confirm('TÜM müşteriler, randevular ve ayarlar silinecek. Bu işlem geri alınamaz!')) return;
+  if(!confirm('Son kez soruyorum: her şey silinsin mi?')) return;
+  state = { customers:[], appointments:[],
+    settings:{ business:state.settings.business, country:state.settings.country, template:state.settings.template } };
+  selected.clear(); renderAll(); toast('Tüm veriler silindi');
+});
+document.getElementById('btnSample').addEventListener('click', () => {
+  if(state.customers.length && !confirm('Örnek veriler mevcut verilere eklenecek. Devam edilsin mi?')) return;
+  const S = (n,p,note) => ({ id:uid(), name:n, phone:p, note:note||'', createdAt:Date.now() });
+  const c1 = S('Mehmet Yılmaz','0532 111 22 33','Düzenli müşteri');
+  const c2 = S('Ali Kaya','0505 444 55 66','');
+  const c3 = S('Emre Şahin','0555 777 88 99','Saçını uzatıyor');
+  const c4 = S('Burak Demir','0544 333 22 11','');
+  state.customers.push(c1,c2,c3,c4);
+  const A = (c,date,time,service,status,note) =>
+    ({ id:uid(), customerId:c.id, date, time, service, note:note||'', status, createdAt:Date.now() });
+  state.appointments.push(
+    A(c1, today(),    '11:00','Saç + Sakal','confirmed','Klasik kesim'),
+    A(c2, today(),    '14:30','Saç Kesimi','pending',''),
+    A(c3, addDays(1), '10:00','Saç Kesimi','pending','Makine #2'),
+    A(c4, addDays(1), '16:00','Sakal Tıraşı','pending',''),
+    A(c1, addDays(3), '12:00','Saç Kesimi','pending','')
+  );
+  renderAll(); toast('Örnek veri yüklendi ✨');
+});
+
+/* ================= INIT ================= */
+renderAll();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
